@@ -141,7 +141,7 @@
         const projeto = integrante.projetos[projetoAtual];
         tituloProjeto.textContent = projeto.titulo;
         descricaoCompleta =
-            projeto.descricao || 'A descrição deste projeto ainda será adicionada.';
+            projeto.descricao || 'Descrição não disponível.';
         descricao.textContent = descricaoCompleta;
         paginaTextoAtual = 0;
         controlesTexto.hidden = true;

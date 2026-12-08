@@ -1,14 +1,9 @@
 (function () {
     'use strict';
     const cenario = document.getElementById('cenario');
-    const cobertura = document.getElementById('cobertura');
-    const corpoPainel = document.getElementById('conteudo-painel');
-    const tituloPainel = document.getElementById('titulo-painel');
-    const subtituloPainel = document.getElementById('subtitulo-painel');
     const piramides = [...document.querySelectorAll('.piramide')];
     const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const aviso = document.getElementById('aviso');
-    const fecharPainelBotao = document.getElementById('fechar-painel');
     const biblioteca = document.getElementById('sala-projetos');
     const sairBibliotecaBotao = document.getElementById('biblioteca-voltar');
     const tituloBiblioteca = document.getElementById('titulo-projetos');
@@ -363,19 +358,6 @@
     let ultimoFoco = null;
     let quadroAbertura = 0;
     let execucaoAbertura = 0;
-    const secoes = {
-        contato: {
-            titulo: 'Contato',
-            subtitulo: 'TUTANCÂMONS · CONEXÕES',
-            html: `<p class="introducao">Entre em contato com os viajantes.</p><p>Os canais de contato dos integrantes serão adicionados aqui.</p>`
-        },
-        projetos: {
-            titulo: 'Projetos',
-            subtitulo: 'ARQUIVO · EXPERIÊNCIAS',
-            html: `<p class="introducao">Uma seleção de experiências digitais, experimentações e ideias em desenvolvimento.</p><p>Esta área está preparada para receber seus projetos reais. Os cartões abaixo são categorias de demonstração, não projetos inventados.</p><div class="cartoes"><article class="cartao"><small>01 · WEB</small><h3>Experiências digitais</h3><p>Sites, interfaces e experiências interativas.</p></article><article class="cartao"><small>02 · ARTE</small><h3>Design visual</h3><p>Identidade, composição e ilustração.</p></article><article class="cartao"><small>03 · MOVIMENTO</small><h3>Animação</h3><p>Experimentos com narrativa e movimento.</p></article></div>`
-        }
-    };
-
     function agendarAbertura(funcao, tempo) {
         temposAbertura.push(setTimeout(funcao, tempo));
     }
@@ -398,40 +380,10 @@
         });
     }
 
-    function fecharPainel() {
-        cobertura.classList.remove('aberto');
-        cobertura.setAttribute('aria-hidden', 'true');
-        marcarPagina('home');
-        aviso.textContent = 'Página inicial';
-        if (ultimoFoco && document.contains(ultimoFoco)) {
-            ultimoFoco.focus({ preventScroll: true });
-        }
-    }
-
     function abrirPagina(pagina) {
         if (salas[pagina]) {
             entrarNaSala(pagina);
-            return;
         }
-        fecharFarao();
-        if (pagina === 'home') {
-            fecharPainel();
-            return;
-        }
-        ultimoFoco = document.activeElement;
-        marcarPagina(pagina);
-        const secao = secoes[pagina];
-        if (!secao) {
-            return;
-        }
-        tituloPainel.textContent = secao.titulo;
-        subtituloPainel.textContent = secao.subtitulo;
-        corpoPainel.innerHTML = secao.html;
-        corpoPainel.scrollTop = 0;
-        cobertura.setAttribute('aria-hidden', 'false');
-        cobertura.classList.add('aberto');
-        aviso.textContent = 'Seção ' + secao.titulo + ' aberta';
-        agendarAbertura(() => fecharPainelBotao.focus({ preventScroll: true }), 350);
     }
 
     function repetirAbertura() {
@@ -441,9 +393,6 @@
         fecharFarao();
         abrirFaraoBotao.disabled = true;
         const execucao = ++execucaoAbertura;
-        if (cobertura.classList.contains('aberto')) {
-            fecharPainel();
-        }
         marcarPagina('home');
         piramides.forEach((piramide) => (piramide.disabled = true));
         cenario.classList.add('reiniciando');
@@ -488,21 +437,10 @@
             if (estadoSala !== 'fora') {
                 return;
             }
-            const pagina = piramide.dataset.page;
-            if (pagina === paginaAtual && pagina !== 'home') {
-                fecharPainel();
-                return;
-            }
-            if (pagina === 'home') {
-                fecharPainel();
-                return;
-            }
-            abrirPagina(pagina);
+            abrirPagina(piramide.dataset.page);
         })
     );
     repetirBotao?.addEventListener('click', repetirAbertura);
-    document.getElementById('fundo-painel').addEventListener('click', fecharPainel);
-    fecharPainelBotao.addEventListener('click', fecharPainel);
     document.addEventListener('keydown', (evento) => {
         if (estadoSala !== 'fora') {
             if (
@@ -515,15 +453,11 @@
             }
             return;
         }
-        if (evento.key === 'Escape' && cobertura.classList.contains('aberto')) {
-            fecharPainel();
-        }
         if (
             evento.key.toLowerCase() === 'r' &&
             !evento.altKey &&
             !evento.ctrlKey &&
             !evento.metaKey &&
-            !cobertura.classList.contains('aberto') &&
             !(evento.target instanceof HTMLInputElement)
         ) {
             repetirAbertura();
